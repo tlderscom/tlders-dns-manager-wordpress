@@ -49,6 +49,12 @@ final class Resolver {
 		$requests  = array();
 
 		foreach ( $queries as $id => [ $resolver, $name, $type ] ) {
+			/** Answer a query without asking a resolver (tests, local overrides). Return [ ok, rcode, records[] ] or null. */
+			$pre = apply_filters( 'tlders_dns_pre_query', null, $resolver, $name, $type );
+			if ( is_array( $pre ) ) {
+				$results[ $id ] = $pre + array( 'ok' => true, 'rcode' => 'NOERROR', 'records' => array(), 'ad' => false );
+				continue;
+			}
 			$cache_key = 'tlders_dns_' . md5( $resolver . $name . $type );
 			$cached    = $cache_ttl ? get_transient( $cache_key ) : false;
 			if ( is_array( $cached ) ) {
@@ -112,6 +118,7 @@ final class Resolver {
 			'ok'      => true,
 			'rcode'   => self::RCODES[ (int) $json['Status'] ] ?? (string) $json['Status'],
 			'records' => $records,
+			'ad'      => ! empty( $json['AD'] ), // Resolver validated the answer with DNSSEC.
 		);
 	}
 

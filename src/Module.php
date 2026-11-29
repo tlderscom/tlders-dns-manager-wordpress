@@ -1,6 +1,7 @@
 <?php
 namespace TLDers\Dns;
 
+use TLDers\Core\Features;
 use TLDers\Core\Domain;
 use TLDers\Core\Module as Base;
 use WP_Error;
@@ -19,7 +20,7 @@ final class Module extends Base {
 	}
 
 	public function version(): string {
-		return '0.1.0';
+		return '0.2.0';
 	}
 
 	public function description(): string {
@@ -28,6 +29,24 @@ final class Module extends Base {
 
 	public function shortcodes(): array {
 		return array( 'tlders_dns_lookup', 'tlders_dns_propagation' );
+	}
+
+	public function free_features(): array {
+		return array(
+			__( 'DNS lookup of A, AAAA, CNAME, MX, NS, TXT, SOA, SRV and CAA', 'tlders-dns-manager' ),
+			__( 'Propagation check across Google, Cloudflare, Quad9 and AdGuard', 'tlders-dns-manager' ),
+			__( 'Expected-value matching, caching and rate limits', 'tlders-dns-manager' ),
+			__( 'Shortcodes and blocks', 'tlders-dns-manager' ),
+		);
+	}
+
+	public function pro_features(): array {
+		return array(
+			'dns.email' => array( 'label' => __( 'Email health check', 'tlders-dns-manager' ), 'description' => __( 'SPF, DKIM and DMARC are read, graded and explained, with the fix for each problem.', 'tlders-dns-manager' ) ),
+			'dns.security' => array( 'label' => __( 'DNSSEC and CAA checks', 'tlders-dns-manager' ), 'description' => __( 'Shows whether a domain is DNSSEC-signed and which certificate authorities may issue for it.', 'tlders-dns-manager' ) ),
+			'dns.monitor' => array( 'label' => __( 'DNS change monitoring', 'tlders-dns-manager' ), 'description' => __( 'Watch records hourly and get an email or webhook message when they change.', 'tlders-dns-manager' ) ),
+			'dns.share' => array( 'label' => __( 'Shareable results and CSV', 'tlders-dns-manager' ), 'description' => __( 'A link that re-runs the same lookup, and a CSV download of the results.', 'tlders-dns-manager' ) ),
+		);
 	}
 
 	public function settings_fields(): array {
@@ -46,6 +65,8 @@ final class Module extends Base {
 	public function init(): void {
 		add_shortcode( 'tlders_dns_lookup', array( $this, 'shortcode_lookup' ) );
 		add_shortcode( 'tlders_dns_propagation', array( $this, 'shortcode_propagation' ) );
+		// TLDers Pro's domain health tool. Without Pro the shortcode renders nothing (never raw text).
+		add_shortcode( 'tlders_dns_health', static fn( $atts ) => (string) apply_filters( 'tlders_dns_health_html', '', (array) $atts ) );
 	}
 
 	public function register_routes(): void {
@@ -166,5 +187,15 @@ final class Module extends Base {
 			. $this->type_select( false )
 			. '<input type="text" name="expected" placeholder="' . esc_attr__( 'Expected value (optional)', 'tlders-dns-manager' ) . '" aria-label="' . esc_attr__( 'Expected value', 'tlders-dns-manager' ) . '" spellcheck="false">';
 		return $this->tool_markup( 'tlders-dns-propagation', $fields, __( 'Check propagation', 'tlders-dns-manager' ) );
+	}
+
+	protected function render_settings_extra(): void {
+		/** TLDers Pro adds its tools for this plugin here. */
+		do_action( 'tlders_dns_settings_extra', $this );
+		foreach ( array_keys( $this->pro_features() ) as $id ) {
+			if ( ! Features::can_use( $id ) ) {
+				echo Features::locked( $id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in locked().
+			}
+		}
 	}
 }
