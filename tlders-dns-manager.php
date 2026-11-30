@@ -3,7 +3,7 @@
  * Plugin Name:       TLDers DNS Manager
  * Plugin URI:        https://tlders.com/
  * Description:       DNS record lookup and propagation checks across public resolvers. Shortcodes: [tlders_dns_lookup] [tlders_dns_propagation]
- * Version:           0.2.0
+ * Version:           0.2.1
  * Requires at least: 6.5
  * Requires PHP:      8.0
  * Requires Plugins:  tlders-core

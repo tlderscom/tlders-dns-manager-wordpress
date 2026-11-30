@@ -2,10 +2,10 @@
 Contributors: tlders
 Tags: dns lookup, dns propagation, dns checker, mx record, dns tools
 Requires at least: 6.5
-Tested up to: 6.9
+Tested up to: 7.1
 Requires PHP: 8.0
 Requires Plugins: tlders-core
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,6 +35,9 @@ Deleting the plugin keeps its settings unless you tick **Delete a TLDers plugin'
 Lookups send the domain name and record type to public DNS-over-HTTPS resolvers: Google Public DNS (https://dns.google, privacy: https://developers.google.com/speed/public-dns/privacy), Cloudflare 1.1.1.1 (https://cloudflare-dns.com, privacy: https://www.cloudflare.com/privacypolicy/), Quad9 (https://quad9.net, privacy: https://quad9.net/privacy/policy/) and AdGuard DNS (https://adguard-dns.io, privacy: https://adguard-dns.io/en/privacy.html). Requests come from your server; the visitor's IP address is not sent.
 
 == Changelog ==
+
+= 0.2.1 =
+* Tested with WordPress 7.1. Code fixes found by Plugin Check.
 
 = 0.2.0 =
 * Free vs Pro: Pro feature declarations and hooks for TLDers Pro.
