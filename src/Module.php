@@ -20,7 +20,7 @@ final class Module extends Base {
 	}
 
 	public function version(): string {
-		return '0.2.1';
+		return '0.2.2';
 	}
 
 	public function description(): string {
@@ -66,7 +66,7 @@ final class Module extends Base {
 		add_shortcode( 'tlders_dns_lookup', array( $this, 'shortcode_lookup' ) );
 		add_shortcode( 'tlders_dns_propagation', array( $this, 'shortcode_propagation' ) );
 		// TLDers Pro's domain health tool. Without Pro the shortcode renders nothing (never raw text).
-		add_shortcode( 'tlders_dns_health', static fn( $atts ) => (string) apply_filters( 'tlders_dns_health_html', '', (array) $atts ) );
+		add_shortcode( 'tlders_dns_health', static fn( $atts ) => self::kses( (string) apply_filters( 'tlders_dns_health_html', '', (array) $atts ) ) );
 	}
 
 	public function register_routes(): void {
@@ -178,7 +178,7 @@ final class Module extends Base {
 	public function shortcode_lookup( $atts ): string {
 		$this->enqueue_assets();
 		$fields = '<input type="text" name="domain" placeholder="example.com" required aria-label="' . esc_attr__( 'Domain name', 'tlders-dns-manager' ) . '" spellcheck="false">' . $this->type_select( true );
-		return $this->tool_markup( 'tlders-dns-lookup', $fields, __( 'Lookup', 'tlders-dns-manager' ) );
+		return self::kses( $this->tool_markup( 'tlders-dns-lookup', $fields, __( 'Lookup', 'tlders-dns-manager' ) ) );
 	}
 
 	public function shortcode_propagation( $atts ): string {
@@ -186,7 +186,7 @@ final class Module extends Base {
 		$fields = '<input type="text" name="domain" placeholder="example.com" required aria-label="' . esc_attr__( 'Domain name', 'tlders-dns-manager' ) . '" spellcheck="false">'
 			. $this->type_select( false )
 			. '<input type="text" name="expected" placeholder="' . esc_attr__( 'Expected value (optional)', 'tlders-dns-manager' ) . '" aria-label="' . esc_attr__( 'Expected value', 'tlders-dns-manager' ) . '" spellcheck="false">';
-		return $this->tool_markup( 'tlders-dns-propagation', $fields, __( 'Check propagation', 'tlders-dns-manager' ) );
+		return self::kses( $this->tool_markup( 'tlders-dns-propagation', $fields, __( 'Check propagation', 'tlders-dns-manager' ) ) );
 	}
 
 	protected function render_settings_extra(): void {
@@ -194,7 +194,7 @@ final class Module extends Base {
 		do_action( 'tlders_dns_settings_extra', $this );
 		foreach ( array_keys( $this->pro_features() ) as $id ) {
 			if ( ! Features::can_use( $id ) ) {
-				echo Features::locked( $id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in locked().
+				echo wp_kses( Features::locked( $id ), \TLDers\Core\Module::allowed_html() );
 			}
 		}
 	}

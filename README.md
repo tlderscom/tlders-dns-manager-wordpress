@@ -2,7 +2,7 @@
 
 DNS record lookup and propagation checks across public resolvers. Shortcodes: [tlders_dns_lookup] [tlders_dns_propagation]
 
-**Requires:** [TLDers Core](https://github.com/tlderscom/tlders-core-wordpress) **0.3.0 or newer**, which must be installed and active first.
+**Requires:** [TLDers Core](https://github.com/tlderscom/tlders-core-wordpress) **0.4.0 or newer**, which must be installed and active first.
 
 **Requirements:** WordPress 6.5+, PHP 8.0+.
 
